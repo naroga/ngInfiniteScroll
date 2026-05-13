@@ -1,0 +1,55 @@
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: pr-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ESLint (baseline gate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # This repo's old deps don't survive `npm ci` on modern Node.
+      # Use `npm install --legacy-peer-deps --ignore-scripts` to skip
+      # protractor's webdriver-manager post-install (Java/Chrome
+      # binaries) which aren't needed for lint.
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+
+      - name: Run lint:check (baseline gate)
+        run: npm run lint:check
+
+  test:
+    name: npm test (protractor)
+    runs-on: ubuntu-latest
+    # Protractor E2E needs a browser + Selenium webdriver setup. We run
+    # it so the true state is visible, but don't fail the PR if the
+    # harness can't bootstrap — the lint gate is the binding check for
+    # now.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps --no-audit --no-fund
+
+      - name: Run npm test
+        run: npm test

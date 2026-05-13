@@ -10,7 +10,11 @@
   "browser": "build/ng-infinite-scroll.js",
   "scripts": {
     "prepublish": "grunt",
-    "test": "grunt test:protractor-local"
+    "test": "grunt test:protractor-local",
+    "lint": "eslint src test",
+    "lint:baseline": "node scripts/lint-baseline.js --generate",
+    "lint:check": "node scripts/lint-baseline.js",
+    "precommit": "npm run lint:check && npm test"
   },
   "author": {
     "name": "Michelle Tilley",
