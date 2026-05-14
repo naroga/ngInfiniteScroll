@@ -41,3 +41,6 @@ jspm_packages
 
 compile
 .tmp
+
+# Local Claude story memory (story-tracking lives off-repo)
+.claude/stories/
